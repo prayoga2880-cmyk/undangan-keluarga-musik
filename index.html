@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <title>Undangan Keluarga</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; font-family: Georgia, "Times New Roman", serif; background: #171717; }
+    #invite { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #fff; }
+    #welcome {
+      position: fixed; inset: 0; display: grid; place-items: center; padding: 28px;
+      color: #fff; text-align: center;
+      background: radial-gradient(ellipse at 50% 35%, #51423c 0%, #282321 48%, #171717 100%);
+    }
+    .panel { width: min(100%, 440px); padding: 42px 28px; border: 1px solid rgba(225,199,157,.55); border-radius: 22px; background: rgba(255,255,255,.055); box-shadow: 0 18px 60px rgba(0,0,0,.25); }
+    .eyebrow { font: 11px/1.5 Arial, sans-serif; letter-spacing: .28em; text-transform: uppercase; color: #e5cda9; }
+    h1 { font-size: clamp(34px, 8vw, 48px); font-weight: 400; line-height: 1.12; margin: 18px 0 12px; }
+    p { font: 14px/1.7 Arial, sans-serif; color: #e8dfd6; margin: 0 0 26px; }
+    button { cursor: pointer; border: 1px solid #e5cda9; border-radius: 999px; padding: 14px 28px; color: #211c19; background: #e5cda9; font: 600 12px Arial, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+    button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+    #music-control {
+      display: none; position: fixed; z-index: 5; right: 18px; bottom: 18px;
+      width: 48px; height: 48px; padding: 0; border-radius: 50%;
+      background: rgba(30,26,24,.88); color: #f2dfc4; border: 1px solid #e5cda9;
+      box-shadow: 0 5px 20px rgba(0,0,0,.22); font-size: 18px; letter-spacing: 0;
+    }
+    #fallback { display: none; margin-top: 18px; font: 12px Arial, sans-serif; color: #eee; }
+    #fallback a { color: #f0d7b2; }
+  </style>
+</head>
+<body>
+  <main id="welcome">
+    <section class="panel">
+      <div class="eyebrow">Undangan Keluarga</div>
+      <h1>Tiga Cerita,<br>Satu Keluarga</h1>
+      <p>Dengan penuh kebahagiaan, kami mengundang Anda untuk membuka halaman undangan kami.</p>
+      <button id="open-invite" type="button">Buka Undangan</button>
+      <div id="fallback">Jika undangan tidak tampil di halaman ini, <a href="https://lynx-qqbsph.my.canva.site/" target="_blank" rel="noopener">buka undangan di tab baru</a>.</div>
+    </section>
+  </main>
+
+  <iframe id="invite" title="Undangan keluarga" src="https://lynx-qqbsph.my.canva.site/" allow="autoplay; fullscreen"></iframe>
+  <audio id="bg-music" src="/mantra-bahagia.mp3" preload="auto" loop></audio>
+  <button id="music-control" type="button" aria-label="Jeda musik" title="Jeda musik">♫</button>
+
+  <script>
+    const welcome = document.getElementById('welcome');
+    const invite = document.getElementById('invite');
+    const audio = document.getElementById('bg-music');
+    const openButton = document.getElementById('open-invite');
+    const musicControl = document.getElementById('music-control');
+    const fallback = document.getElementById('fallback');
+    let playing = false;
+
+    openButton.addEventListener('click', async () => {
+      welcome.style.display = 'none';
+      invite.style.display = 'block';
+      musicControl.style.display = 'grid';
+      try {
+        await audio.play();
+        playing = true;
+        musicControl.textContent = 'Ⅱ';
+        musicControl.setAttribute('aria-label', 'Jeda musik');
+        musicControl.title = 'Jeda musik';
+      } catch (error) {
+        playing = false;
+        musicControl.textContent = '♫';
+        musicControl.setAttribute('aria-label', 'Putar musik');
+        musicControl.title = 'Putar musik';
+        welcome.style.display = 'grid';
+        invite.style.display = 'none';
+        musicControl.style.display = 'none';
+        fallback.style.display = 'block';
+        openButton.textContent = 'Coba Lagi';
+      }
+    });
+
+    musicControl.addEventListener('click', async () => {
+      if (playing) {
+        audio.pause();
+        playing = false;
+        musicControl.textContent = '♫';
+        musicControl.setAttribute('aria-label', 'Putar musik');
+        musicControl.title = 'Putar musik';
+      } else {
+        try {
+          await audio.play();
+          playing = true;
+          musicControl.textContent = 'Ⅱ';
+          musicControl.setAttribute('aria-label', 'Jeda musik');
+          musicControl.title = 'Jeda musik';
+        } catch (error) {
+          alert('Musik belum bisa diputar. Silakan coba lagi.');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
